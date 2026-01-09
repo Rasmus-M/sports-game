@@ -1,1173 +1,1321 @@
-	   DEF	START
 **
 * Misc memory addresses
-VDPRD  EQU  >8800				* VDP read data
-VDPSTA EQU  >8802				* VDP status
-VDPWD  EQU  >8C00				* VDP write data
-VDPWA  EQU  >8C02				* VDP set read/write address
-RNDSD  EQU	>83C0				* Random number seed
-SOUND  EQU	>8400				* Sound
+vdprd:
+       equ  >8800                              ; VDP read data
+vdpsta:
+       equ  >8802                              ; VDP status
+vdpwd:
+       equ  >8c00                              ; VDP write data
+vdpwa:
+       equ  >8c02                              ; VDP set read/write address
+rndsd:
+       equ  >83c0                              ; Random number seed
+sound:
+       equ  >8400                              ; Sound
 
 **
 * VDP Memory Map
-PTRNTB EQU	>0000				* Pattern table base
-PTRNT1 EQU	>0800				* Pattern table middle part
-PTRNT2 EQU	>1000				* Pattern table bottom part
-NAMETB EQU	>1800				* Name table base
-NAMET1 EQU	>1900				* Name table middle part
-NAMET2 EQU	>1A00				* Name table bottom part
-SPRATB EQU	>1B00				* Sprite attribute table base
-COLRTB EQU	>2000				* Color table base
-COLRT1 EQU	>2800				* Color table middle part
-COLRT2 EQU	>3000				* Color table bottom part
-SPRPTB EQU	>3800				* Sprite pattern table base
+ptrntb:
+       equ  >0000                              ; Pattern table base
+ptrnt1:
+       equ  >0800                              ; Pattern table middle part
+ptrnt2:
+       equ  >1000                              ; Pattern table bottom part
+nametb:
+       equ  >1800                              ; Name table base
+namet1:
+       equ  >1900                              ; Name table middle part
+namet2:
+       equ  >1a00                              ; Name table bottom part
+spratb:
+       equ  >1b00                              ; Sprite attribute table base
+colrtb:
+       equ  >2000                              ; Color table base
+colrt1:
+       equ  >2800                              ; Color table middle part
+colrt2:
+       equ  >3000                              ; Color table bottom part
+sprptb:
+       equ  >3800                              ; Sprite pattern table base
 
 **
 * Scratch pad
-WRKSP  EQU  >8300				* Workspace
-R0LB   EQU  WRKSP+1				* R0 low byte required for VDP routines
-R1LB   EQU  WRKSP+3
-R2LB   EQU  WRKSP+5
-R3LB   EQU  WRKSP+7
-STACK  EQU	>8320
-PLYRWS EQU	STACK+16			* Player workspace
-FRAME  EQU	PLYRWS+32			* Frame counter
-SCRLXT EQU	FRAME+2				* Top scroll offset
-SCRLXM EQU	SCRLXT+2			* Middle scroll offset
-SCRLXB EQU	SCRLXM+2			* Bottom scroll offset
-POS1   EQU	SCRLXB+2			* Runner 1 position
-POS2   EQU	POS1+2				* Runner 2 position 
-DPOS1  EQU	POS2+2				* Runner 1 move counter
-DPOS2  EQU	DPOS1+2				* Runner 2 move counter
-DONE1  EQU	DPOS2+2				* Runner 1 done?
-DONE2  EQU	DONE1+2				* Runner 2 done?
-LSTJOY EQU	DONE2+2				* Last joystick read
-TIMER  EQU	LSTJOY+2			* Timer counter
-HUNS   EQU	TIMER+2				* 1/100 seconds
-SECS   EQU	HUNS+2				* Seconds
-MINS   EQU	SECS+2				* Minutes
-COPY8  EQU	MINS+2				* Copy loop
+wrksp:
+       equ  >8300                              ; Workspace
+r0lb:
+       equ  wrksp+1                            ; R0 low byte required for VDP routines
+r1lb:
+       equ  wrksp+3
+r2lb:
+       equ  wrksp+5
+r3lb:
+       equ  wrksp+7
+stack:
+       equ  >8320
+plyrws:
+       equ  stack+16                           ; Player workspace
+frame:
+       equ  plyrws+32                          ; Frame counter
+scrlxt:
+       equ  frame+2                            ; Top scroll offset
+scrlxm:
+       equ  scrlxt+2                           ; Middle scroll offset
+scrlxb:
+       equ  scrlxm+2                           ; Bottom scroll offset
+pos1:
+       equ  scrlxb+2                           ; Runner 1 position
+pos2:
+       equ  pos1+2                             ; Runner 2 position
+dpos1:
+       equ  pos2+2                             ; Runner 1 move counter
+dpos2:
+       equ  dpos1+2                            ; Runner 2 move counter
+done1:
+       equ  dpos2+2                            ; Runner 1 done?
+done2:
+       equ  done1+2                            ; Runner 2 done?
+lstjoy:
+       equ  done2+2                            ; Last joystick read
+timer:
+       equ  lstjoy+2                           ; Timer counter
+huns:
+       equ  timer+2                            ; 1/100 seconds
+secs:
+       equ  huns+2                             ; Seconds
+mins:
+       equ  secs+2                             ; Minutes
+copy8:
+       equ  mins+2                             ; Copy loop
 
 **
 * Constants
-NCHRS1 EQU	>1A					* Number of characters in map 1 (top)
-NCHRS2 EQU	>1B					* Number of characters in map 2 (middle + bottom)
-MAPW1  EQU	>40					* Map width 1 (top)
-MAPW2  EQU	>80					* Map width 2 (middle + bottom)
-MAPW2P EQU	>400				* Map with 2 in pixels
-MIDPOS EQU	>50					* Sprite position at the middle of the screen
-CHR0   EQU	208
+nchrs1:
+       equ  >1a                                ; Number of characters in map 1 (top)
+nchrs2:
+       equ  >1b                                ; Number of characters in map 2 (middle + bottom)
+mapw1:
+       equ  >40                                ; Map width 1 (top)
+mapw2:
+       equ  >80                                ; Map width 2 (middle + bottom)
+mapw2p:
+       equ  >400                               ; Map with 2 in pixels
+midpos:
+       equ  >50                                ; Sprite position at the middle of the screen
+chr0:
+       equ  208
 
 ********************************************************************************
-*
+* 
 * Main program
-*
-	   AORG	>A000
-	   
-START  LIMI	0
-	   LWPI	WRKSP
-	   LI	R10,STACK
-	   BL	@MOVPAD
-	   BL	@GMODE
-	   BL	@OTINIT
-NEWGM  BL	@GMINIT
-	   BL	@STRANI
-	   CLR	@FRAME
-LOOP   BL	@VSYNC
-	   BL	@CPYSAT
-	   BL	@UPDR1V
-	   BL	@UPDR2V
-	   BL	@UPDTOP
-	   BL	@UPDMID
-	   BL	@UPDBOT
-	   BL	@PLAYMU
-	   BL	@CNTR1
-	   BL	@CNTR2
-	   BL	@CKQUIT
-	   BL	@TIME
-	   INC	@FRAME
-	   MOV	@DONE1,R0
-	   JEQ	LOOP
-	   MOV	@DONE2,R0
-	   JEQ	LOOP
-*	   Check fire for new game
-	   LI	R0,>0606
-	   BL	@CHKKEY
-	   JEQ	LOOP
-	   B	@NEWGM
+* 
+       aorg >a000
+
+start:
+       limi 0
+       lwpi wrksp
+       li   r10,stack
+       bl   @movpad
+       bl   @gmode
+       bl   @otinit
+newgm:
+       bl   @gminit
+       bl   @strani
+       clr  @frame
+loop:
+       bl   @vsync
+       bl   @cpysat
+       bl   @updr1v
+       bl   @updr2v
+       bl   @updtop
+       bl   @updmid
+       bl   @updbot
+       bl   @playmu
+       bl   @cntr1
+       bl   @cntr2
+       bl   @ckquit
+       bl   @time
+       inc  @frame
+       mov  @done1,r0
+       jeq  loop
+       mov  @done2,r0
+       jeq  loop
+* Check fire for new game
+       li   r0,>0606
+       bl   @chkkey
+       jeq  loop
+       b    @newgm
 
 *********************************************************************************
-*
+* 
 * [Subroutine template]
-*
-NAME   MOV  R11,*R10+			* Push return address onto the stack
-*	   Return
-	   DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// NAME
+* 
+name:
+       mov  r11,*r10+                          ; Push return address onto the stack
+* Return
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // NAME
 
 *********************************************************************************
-*
+* 
 * Start animation
-*
-STRANI  MOV  R11,*R10+			* Push return address onto the stack
-*	   Update name tables
-	   BL	@UPDTOP
-	   BL	@UPDMID
-	   BL	@UPDBOT
-*	   Upload two needed sprite frames
-	   LI	R0,SPRPTB+>600
-	   LI	R1,SPR320
-	   LI	R2,>200
-	   BL	@VDPCP
-*	   Set pattern attributes
-	   LI	R0,0				* First runner
-	   LI	R1,6
-	   BL	@ANIMAN
-	   LI	R0,1				* Second runner
-	   LI	R1,6
-	   BL	@ANIMAN	   
-*	   Update sprite attribute table
-	   BL	@CPYSAT
-*	   Pause
-	   LI	R1,120
-	   BL	@PAUSE
-*	   Set pattern attributes
-	   LI	R0,0				* First runner
-	   LI	R1,7
-	   BL	@ANIMAN
-	   LI	R0,1				* Second runner
-	   LI	R1,7
-	   BL	@ANIMAN	   
-*	   Update sprite attribute table
-	   BL	@CPYSAT
-*	   Pause
-	   LI	R1,120
-	   BL	@PAUSE
-*	   Set pattern attributes
-	   LI	R0,0				* First runner
-	   LI	R1,0
-	   BL	@ANIMAN
-	   LI	R0,1				* Second runner
-	   LI	R1,0
-	   BL	@ANIMAN	   
-*	   Restore sprite frames
-	   LI	R0,SPRPTB+>600
-	   LI	R1,SPR240
-	   LI	R2,>200
-	   BL	@VDPCP
-*	   Return
-	   DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// STRANI
-
-*********************************************************************************
-*
-* Update runner 1
-*
-UPDR1V MOV  R11,*R10+			* Push return address onto the stack
-	   MOV	@DPOS1,R0
-	   JEQ	UPDR10
-	   DEC	@DPOS1	   
-*	   Decide whether to scroll or move sprite	   	   
-	   MOV	@POS1,R1
-	   CI	R1,MIDPOS
-	   JLT	UPDR11
-	   CI	R1,MIDPOS+MAPW2P-256+MIDPOS
-	   JHE	UPDR14
-	   CI	R1,MAPW2P-256+MIDPOS
-	   JHE	UPDR12
-*	   Scroll
-	   AI	R1,-MIDPOS
-	   MOV	R1,@SCRLXM
-	   JMP	UPDR13
-*	   Run from left to middle
-UPDR11 AI	R1,>20
-	   LI	R0,0				* First runner
-	   BL	@MOVMAN
-	   JMP	UPDR13
-*	   Run from middle to right
-UPDR12 AI	R1,-MAPW2P+256+>20
-	   LI	R0,0				* First runner
-	   BL	@MOVMAN
-*	   Animate
-UPDR13 CLR	R0					* Prepare for division
-	   MOV	@POS1,R1			* Get position
-	   SRL	R1,2				* Change sprite frame for every 4 pixels scrolled
-	   LI	R2,6				* Six frames
-	   DIV	R2,R0				* Remainder in R1
-	   INCT	R1					* Base frame 2
-	   LI	R0,0				* First runner
-	   BL	@ANIMAN	   
-	   JMP	UPDR19
-*	   End animation
-UPDR14 MOV	@DONE1,R0			* Check if already done
-	   JNE	UPDR17
-	   SETO	@DONE1				* Set as done
-	   MOV	@DONE2,R1			* Check if runner 2 is done
-	   JNE	UPDR15
-*	   Won	   
-	   NEG	@DONE1				* Set to 1
-	   BL	@CPTIME
-	   LI	R0,SPRPTB
-	   LI	R1,SPR480			* Upload winner frames
-	   JMP	UPDR16
-*	   Lost	   
-UPDR15 SETO	@SCRLXT				* Stop top from scrolling
-	   SETO	@TIMER				* Stop timer
-	   LI	R0,SPRPTB+>200
-	   LI	R1,SPR560			* Upload loser frames
-*	   Upload sprite frames
-UPDR16 LI	R2,>200
-	   BL	@VDPCP	
-*	   Animate	   
-UPDR17 MOV	@POS1,R1
-	   ANDI	R1,>0020
-	   SRL	R1,5
-	   MOV	@DONE1,R0
-	   JGT	UPDR18
-	   INCT	R1
-UPDR18 LI	R0,0				* First runner
-	   BL	@ANIMAN	   
-*	   Change position
-UPDR19 INC	@POS1
-*	   Return
-UPDR10 DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// UPDR1V
-	   
-*********************************************************************************
-*
-* Update runner 2
-*
-UPDR2V MOV  R11,*R10+			* Push return address onto the stack
-	   MOV	@DPOS2,R0
-	   JEQ	UPDR20
-	   DEC	@DPOS2
-*	   Decide whether to scroll or move sprite	   	   
-	   MOV	@POS2,R1
-	   CI	R1,MIDPOS
-	   JLT	UPDR21
-	   CI	R1,MIDPOS+MAPW2P-256+MIDPOS
-	   JHE	UPDR24
-	   CI	R1,MAPW2P-256+MIDPOS
-	   JHE	UPDR22
-*	   Scroll
-	   AI	R1,-MIDPOS
-	   MOV	R1,@SCRLXB
-	   JMP	UPDR23
-*	   Run from left to middle
-UPDR21 AI	R1,>20
-	   LI	R0,1				* Second runner
-	   BL	@MOVMAN
-	   JMP	UPDR23
-*	   Run from middle to right
-UPDR22 AI	R1,-MAPW2P+256+>20
-	   LI	R0,1				* Second runner
-	   BL	@MOVMAN
-*	   Animate
-UPDR23 CLR	R0					* Prepare for division
-	   MOV	@POS2,R1			* Get position
-	   SRL	R1,2				* Change sprite frame for every 4 pixels scrolled
-	   LI	R2,6				* Six frames
-	   DIV	R2,R0				* Remainder in R1
-	   INCT	R1					* Base frame 2
-	   LI	R0,1				* Second runner
-	   BL	@ANIMAN	   
-	   JMP	UPDR29
-*	   End animation
-UPDR24 MOV	@DONE2,R0			* Check if already done
-	   JNE	UPDR27
-	   SETO	@DONE2				* Set as done
-	   MOV	@DONE1,R1			* Check if runner 1 is done
-	   JNE	UPDR25
-*	   Won	   
-	   NEG	@DONE2				* Set to 1
-	   BL	@CPTIME
-	   LI	R0,SPRPTB
-	   LI	R1,SPR480			* Upload winner frames
-	   JMP	UPDR26
-*	   Lost	   
-UPDR25 SETO	@SCRLXT				* Stop top from scrolling
-	   SETO	@TIMER				* Stop timer
-	   LI	R0,SPRPTB+>200
-	   LI	R1,SPR560			* Upload loser frames
-*	   Upload sprite frames
-UPDR26 LI	R2,>200
-	   BL	@VDPCP	
-*	   Animate	   
-UPDR27 MOV	@POS2,R1
-	   ANDI	R1,>0020
-	   SRL	R1,5
-	   MOV	@DONE2,R0
-	   JGT	UPDR28
-	   INCT	R1
-UPDR28 LI	R0,1				* Second runner
-	   BL	@ANIMAN	      
-*	   Change position
-UPDR29 INC	@POS2
-*	   Return
-UPDR20 DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// UPDR2V
-
-*********************************************************************************
-*
-* Set sprite pattern attributes for one of the runners
-*
-* R0: 0 for first runner, 1 for second runner
-* R1: Pattern set number 0-7 (each runner consists of 8 16x16 sprites)
-*
-ANIMAN MOV  R11,*R10+			* Push return address onto the stack
-	   SLA	R0,5				* Multiply sprite number by 32
-	   AI	R0,SPRATT+2			* Add base plus 2 (to get to pattern byte)
-	   SLA	R1,5				* Multiply pattern number by 32
-	   SWPB	R1					* Swap to MSB
-	   LI	R2,8				* Each runner consists of 8 16x16 sprites
-ANIMA1 MOVB	R1,*R0
-	   AI	R0,4				* Next attribute
-	   AI	R1,>0400			* Next pattern number
-	   DEC	R2
-	   JNE	ANIMA1
-*	   Return
-	   DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// ANIMAN
-
-*********************************************************************************
-*
-* Set x position attributes for one of the runners
-*
-* R0: 0 for first runner, 1 for second runner
-* R1: x position (screen coordinate)
-*
-MOVMAN MOV  R11,*R10+			* Push return address onto the stack
-	   SLA	R0,5				* Multiply sprite number by 32
-	   AI	R0,SPRATT+1			* Add base plus 2 (to get to x position byte)
-	   SWPB	R1					* Swap position to MSB
-	   MOV	R1,R3
-	   AI	R3,>1000			* x postion of right side sprites
-	   LI	R2,2				* Each runner consists of 2 rows of 4 16x16 sprites
-MOVMA1 MOVB	R1,*R0
-	   AI	R0,4				* Next attribute
-	   MOVB	R1,*R0
-	   AI	R0,4				* Next attribute
-	   MOVB	R3,*R0
-	   AI	R0,4				* Next attribute
-	   MOVB	R3,*R0
-	   AI	R0,4				* Next attribute
-	   DEC	R2
-	   JNE	MOVMA1
-*	   Return
-	   DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// MOVMAN
-
-*********************************************************************************
-*
-* Update name table top
-*
-UPDTOP MOV  R11,*R10+			* Push return address onto the stack
-	   LI	R0,NAMETB+32
-	   MOV	@SCRLXT,R1
-	   JLT	UPDTO2				* Stop scrolling if negative
-	   MOV	R1,R2
-	   ANDI	R1,3				* Only scroll every 4th frame
-	   JNE	UPDTO1
-	   MOV	R2,R1
-	   SRL	R1,2
-	   ANDI	R1,7				* Pixel offset
-	   SLA	R1,9				* Map 1 is >200 bytes
-	   SRL	R2,5				* Character offset
-	   A	R2,R1				* Add character offset
-	   AI	R1,MAPFR1
-	   LI	R2,MAPW1
-	   LI	R3,7
-	   BL	@DSPMAP
-UPDTO1 MOV	@SCRLXT,R1
-	   INC	R1
-	   ANDI	R1,>03FF
-	   MOV	R1,@SCRLXT
-*	   Return
-UPDTO2 DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// UPDTOP
-
-*********************************************************************************
-*
-* Update name table middle
-*
-UPDMID MOV  R11,*R10+			* Push return address onto the stack
-	   LI	R0,NAMET1
-	   MOV	@SCRLXM,R1
-	   MOV	R1,R2
-	   ANDI	R1,7
-	   SLA	R1,10				* Map 2 is >400 bytes
-	   SRL	R2,3
-	   A	R2,R1
-	   AI	R1,MAPFR2
-	   LI	R2,MAPW2
-	   LI	R3,8
-	   BL	@DSPMAP
-*	   Return
-       DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// UPDMID
-
-*********************************************************************************
-*
-* Update name table bottom
-*
-UPDBOT MOV  R11,*R10+			* Push return address onto the stack
-	   LI	R0,NAMET2
-	   MOV	@SCRLXB,R1
-	   MOV	R1,R2
-	   ANDI	R1,7
-	   SLA	R1,10				* Map 2 is >400 bytes
-	   SRL	R2,3
-	   A	R2,R1
-	   AI	R1,MAPFR2
-	   LI	R2,MAPW2
-	   LI	R3,8
-	   BL	@DSPMAP
-*	   Return
-	   DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// UPDBOT
-
-*********************************************************************************
-*
+* 
+strani:
+       mov  r11,*r10+                          ; Push return address onto the stack
+* Update name tables
+       bl   @updtop
+       bl   @updmid
+       bl   @updbot
+* Upload two needed sprite frames
+       li   r0,sprptb+>600
+       li   r1,spr320
+       li   r2,>200
+       bl   @vdpcp
+* Set pattern attributes
+       li   r0,0                               ; First runner
+       li   r1,6
+       bl   @animan
+       li   r0,1                               ; Second runner
+       li   r1,6
+       bl   @animan
+* Update sprite attribute table
+       bl   @cpysat
 * Pause
-*
-* R1: Number of frames to wait
-*
-PAUSE  MOV  R11,*R10+			* Push return address onto the stack
-	   MOV	R1,@PCOUNT
-PAUSE1 BL	@VSYNC
-	   BL	@PLAYMU
-	   BL	@CKQUIT
-	   DEC	@PCOUNT
-	   JNE	PAUSE1
-*	   Return
-	   DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-PCOUNT DATA	>0001
-*// PAUSE
+       li   r1,120
+       bl   @pause
+* Set pattern attributes
+       li   r0,0                               ; First runner
+       li   r1,7
+       bl   @animan
+       li   r0,1                               ; Second runner
+       li   r1,7
+       bl   @animan
+* Update sprite attribute table
+       bl   @cpysat
+* Pause
+       li   r1,120
+       bl   @pause
+* Set pattern attributes
+       li   r0,0                               ; First runner
+       li   r1,0
+       bl   @animan
+       li   r0,1                               ; Second runner
+       li   r1,0
+       bl   @animan
+* Restore sprite frames
+       li   r0,sprptb+>600
+       li   r1,spr240
+       li   r2,>200
+       bl   @vdpcp
+* Return
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // STRANI
+
+*********************************************************************************
+* 
+* Update runner 1
+* 
+updr1v:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       mov  @dpos1,r0
+       jeq  updr10
+       dec  @dpos1
+* Decide whether to scroll or move sprite
+       mov  @pos1,r1
+       ci   r1,midpos
+       jlt  updr11
+       ci   r1,midpos+mapw2p-256+midpos
+       jhe  updr14
+       ci   r1,mapw2p-256+midpos
+       jhe  updr12
+* Scroll
+       ai   r1,-midpos
+       mov  r1,@scrlxm
+       jmp  updr13
+* Run from left to middle
+updr11:
+       ai   r1,>20
+       li   r0,0                               ; First runner
+       bl   @movman
+       jmp  updr13
+* Run from middle to right
+updr12:
+       ai   r1,-mapw2p+256+>20
+       li   r0,0                               ; First runner
+       bl   @movman
+* Animate
+updr13:
+       clr  r0                                 ; Prepare for division
+       mov  @pos1,r1                           ; Get position
+       srl  r1,2                               ; Change sprite frame for every 4 pixels scrolled
+       li   r2,6                               ; Six frames
+       div  r2,r0                              ; Remainder in R1
+       inct r1                                 ; Base frame 2
+       li   r0,0                               ; First runner
+       bl   @animan
+       jmp  updr19
+* End animation
+updr14:
+       mov  @done1,r0                          ; Check if already done
+       jne  updr17
+       seto @done1                             ; Set as done
+       mov  @done2,r1                          ; Check if runner 2 is done
+       jne  updr15
+* Won
+       neg  @done1                             ; Set to 1
+       bl   @cptime
+       li   r0,sprptb
+       li   r1,spr480                          ; Upload winner frames
+       jmp  updr16
+* Lost
+updr15:
+       seto @scrlxt                            ; Stop top from scrolling
+       seto @timer                             ; Stop timer
+       li   r0,sprptb+>200
+       li   r1,spr560                          ; Upload loser frames
+* Upload sprite frames
+updr16:
+       li   r2,>200
+       bl   @vdpcp
+* Animate
+updr17:
+       mov  @pos1,r1
+       andi r1,>0020
+       srl  r1,5
+       mov  @done1,r0
+       jgt  updr18
+       inct r1
+updr18:
+       li   r0,0                               ; First runner
+       bl   @animan
+* Change position
+updr19:
+       inc  @pos1
+* Return
+updr10:
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // UPDr1V
+
+*********************************************************************************
+* 
+* Update runner 2
+* 
+updr2v:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       mov  @dpos2,r0
+       jeq  updr20
+       dec  @dpos2
+* Decide whether to scroll or move sprite
+       mov  @pos2,r1
+       ci   r1,midpos
+       jlt  updr21
+       ci   r1,midpos+mapw2p-256+midpos
+       jhe  updr24
+       ci   r1,mapw2p-256+midpos
+       jhe  updr22
+* Scroll
+       ai   r1,-midpos
+       mov  r1,@scrlxb
+       jmp  updr23
+* Run from left to middle
+updr21:
+       ai   r1,>20
+       li   r0,1                               ; Second runner
+       bl   @movman
+       jmp  updr23
+* Run from middle to right
+updr22:
+       ai   r1,-mapw2p+256+>20
+       li   r0,1                               ; Second runner
+       bl   @movman
+* Animate
+updr23:
+       clr  r0                                 ; Prepare for division
+       mov  @pos2,r1                           ; Get position
+       srl  r1,2                               ; Change sprite frame for every 4 pixels scrolled
+       li   r2,6                               ; Six frames
+       div  r2,r0                              ; Remainder in R1
+       inct r1                                 ; Base frame 2
+       li   r0,1                               ; Second runner
+       bl   @animan
+       jmp  updr29
+* End animation
+updr24:
+       mov  @done2,r0                          ; Check if already done
+       jne  updr27
+       seto @done2                             ; Set as done
+       mov  @done1,r1                          ; Check if runner 1 is done
+       jne  updr25
+* Won
+       neg  @done2                             ; Set to 1
+       bl   @cptime
+       li   r0,sprptb
+       li   r1,spr480                          ; Upload winner frames
+       jmp  updr26
+* Lost
+updr25:
+       seto @scrlxt                            ; Stop top from scrolling
+       seto @timer                             ; Stop timer
+       li   r0,sprptb+>200
+       li   r1,spr560                          ; Upload loser frames
+* Upload sprite frames
+updr26:
+       li   r2,>200
+       bl   @vdpcp
+* Animate
+updr27:
+       mov  @pos2,r1
+       andi r1,>0020
+       srl  r1,5
+       mov  @done2,r0
+       jgt  updr28
+       inct r1
+updr28:
+       li   r0,1                               ; Second runner
+       bl   @animan
+* Change position
+updr29:
+       inc  @pos2
+* Return
+updr20:
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // UPDr2V
+
+*********************************************************************************
+* 
+* Set sprite pattern attributes for one of the runners
+* 
+* r0: 0 for first runner, 1 for second runner
+* r1: Pattern set number 0-7 (each runner consists of 8 16x16 sprites)
+* 
+animan:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       sla  r0,5                               ; Multiply sprite number by 32
+       ai   r0,spratt+2                        ; Add base plus 2 (to get to pattern byte)
+       sla  r1,5                               ; Multiply pattern number by 32
+       swpb r1                                 ; Swap to MSB
+       li   r2,8                               ; Each runner consists of 8 16x16 sprites
+anima1:
+       movb r1,*r0
+       ai   r0,4                               ; Next attribute
+       ai   r1,>0400                           ; Next pattern number
+       dec  r2
+       jne  anima1
+* Return
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // ANIMAN
+
+*********************************************************************************
+* 
+* Set x position attributes for one of the runners
+* 
+* r0: 0 for first runner, 1 for second runner
+* r1: x position (screen coordinate)
+* 
+movman:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       sla  r0,5                               ; Multiply sprite number by 32
+       ai   r0,spratt+1                        ; Add base plus 2 (to get to x position byte)
+       swpb r1                                 ; Swap position to MSB
+       mov  r1,r3
+       ai   r3,>1000                           ; x postion of right side sprites
+       li   r2,2                               ; Each runner consists of 2 rows of 4 16x16 sprites
+movma1:
+       movb r1,*r0
+       ai   r0,4                               ; Next attribute
+       movb r1,*r0
+       ai   r0,4                               ; Next attribute
+       movb r3,*r0
+       ai   r0,4                               ; Next attribute
+       movb r3,*r0
+       ai   r0,4                               ; Next attribute
+       dec  r2
+       jne  movma1
+* Return
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // MOVMAN
+
+*********************************************************************************
+* 
+* Update name table top
+* 
+updtop:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       li   r0,nametb+32
+       mov  @scrlxt,r1
+       jlt  updto2                             ; Stop scrolling if negative
+       mov  r1,r2
+       andi r1,3                               ; Only scroll every 4th frame
+       jne  updto1
+       mov  r2,r1
+       srl  r1,2
+       andi r1,7                               ; Pixel offset
+       sla  r1,9                               ; Map 1 is >200 bytes
+       srl  r2,5                               ; Character offset
+       a    r2,r1                              ; Add character offset
+       ai   r1,mapfr1
+       li   r2,mapw1
+       li   r3,7
+       bl   @dspmap
+updto1:
+       mov  @scrlxt,r1
+       inc  r1
+       andi r1,>03ff
+       mov  r1,@scrlxt
+* Return
+updto2:
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // UPDTOP
+
+*********************************************************************************
+* 
+* Update name table middle
+* 
+updmid:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       li   r0,namet1
+       mov  @scrlxm,r1
+       mov  r1,r2
+       andi r1,7
+       sla  r1,10                              ; Map 2 is >400 bytes
+       srl  r2,3
+       a    r2,r1
+       ai   r1,mapfr2
+       li   r2,mapw2
+       li   r3,8
+       bl   @dspmap
+* Return
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // UPDMID
+
+*********************************************************************************
+* 
+* Update name table bottom
+* 
+updbot:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       li   r0,namet2
+       mov  @scrlxb,r1
+       mov  r1,r2
+       andi r1,7
+       sla  r1,10                              ; Map 2 is >400 bytes
+       srl  r2,3
+       a    r2,r1
+       ai   r1,mapfr2
+       li   r2,mapw2
+       li   r3,8
+       bl   @dspmap
+* Return
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // UPDBOT
+
+*********************************************************************************
+* 
+* Pause
+* 
+* r1: Number of frames to wait
+* 
+pause:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       mov  r1,@pcount
+pause1:
+       bl   @vsync
+       bl   @playmu
+       bl   @ckquit
+       dec  @pcount
+       jne  pause1
+* Return
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+pcount:
+       data >0001
+* // PAUSE
 
 *********************************************************************
-*
+* 
 * Wait for vertical retrace (CRU)
-*
-VSYNC  CLR	R12
-VSYNC1 TB	2					* Test CRU bit for VDP interrupt
-	   JEQ	VSYNC1	   
-	   MOVB	@VDPSTA,R0
-	   B	*R11
-*// VSYNC	   
+* 
+vsync:
+       clr  r12
+vsync1:
+       tb   2                                  ; Test CRU bit for VDP interrupt
+       jeq  vsync1
+       movb @vdpsta,r0
+       b    *r11
+* // VSYNC
 
 *********************************************************************************
-*
+* 
 * Play music
-*
-PLAYMU MOV  R11,*R10+			* Push return address onto the stack
-	   BL	@stplay
-	   LWPI	WRKSP
-	   MOV	@PLYRWS+14,R0		* Check if music is done
-	   JNE	PLAYM1
-*	   Restart music
-	   BL	@INITMU
-*	   Return
-PLAYM1 DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// PLAYMU
+* 
+playmu:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       bl   @stplay
+       lwpi wrksp
+       mov  @plyrws+14,r0                      ; Check if music is done
+       jne  playm1
+* Restart music
+       bl   @initmu
+* Return
+playm1:
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // PLAYMU
 
 *********************************************************************************
-*
+* 
 * Initialize music
-*
-INITMU MOV  R11,*R10+			* Push return address onto the stack
-	   LI	R1,MUSIC
-	   LI	R2,0
-	   BL	@stinit
-*	   Return
-	   DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// INITMU
+* 
+initmu:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       li   r1,music
+       li   r2,0
+       bl   @stinit
+* Return
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // INITMU
 
 *********************************************************************************
-*
+* 
 * Control runner 1
-*
-CNTR1  MOV  R11,*R10+			* Push return address onto the stack
-	   MOV	@DONE1,R0			* Check if done
-	   JNE	CNTR11				*
-	   MOV	@POS1,R0
-	   S	@POS2,R0
-	   CI	R0,-64				* Check if far behind
-	   JGT	CNTR11				* If not, move every 2nd frame
-*	   Move every frame
-	   LI	R0,1
-	   MOV	R0,@DPOS1
-	   JMP	CNTR13
-*	   Move every 2nd frame
-CNTR11 MOV	@FRAME,R0
-	   ANDI	R0,1
-	   MOV	R0,@DPOS1
-	   JMP	CNTR13
-*	   Return
-CNTR13 DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// CNTR1
+* 
+cntr1:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       mov  @done1,r0                          ; Check if done
+       jne  cntr11
+       mov  @pos1,r0
+       s    @pos2,r0
+       ci   r0,-64                             ; Check if far behind
+       jgt  cntr11                             ; If not, move every 2nd frame
+* Move every frame
+       li   r0,1
+       mov  r0,@dpos1
+       jmp  cntr13
+* Move every 2nd frame
+cntr11:
+       mov  @frame,r0
+       andi r0,1
+       mov  r0,@dpos1
+       jmp  cntr13
+* Return
+cntr13:
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // CNTr1
 
 *********************************************************************************
-*
+* 
 * Control runner 2
-*
-CNTR2  MOV  R11,*R10+			* Push return address onto the stack
-	   MOV	@DONE2,R0			* Check if done
-	   JNE	CNTR21				*
-	   LI	R1,>0600            * Test column 6: Joystick 1
-       LI   R12,>0024           * Address for column selection
-       LDCR R1,3                * Select column
-	   LI   R12,>0006           * Address to read rows
-	   STCR R1,5				* Get bits for up,down,right,left,fire
-	   ANDI	R1,>0600			* Isolate right,left
-	   CI	R1,>0600			* Active if zero
-	   JEQ	CNTR22
-	   C	@LSTJOY,R1			* Compare to last reading
-	   JEQ	CNTR22
-	   MOV	R1,@LSTJOY
-CNTR21 LI	R0,4
-	   MOV	R0,@DPOS2
-*	   Return
-CNTR22 DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// CNTR2
+* 
+cntr2:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       mov  @done2,r0                          ; Check if done
+       jne  cntr21
+       li   r1,>0600                           ; Test column 6: Joystick 1
+       li   r12,>0024                          ; Address for column selection
+       ldcr r1,3                               ; Select column
+       li   r12,>0006                          ; Address to read rows
+       stcr r1,5                               ; Get bits for up,down,right,left,fire
+       andi r1,>0600                           ; Isolate right,left
+       ci   r1,>0600                           ; Active if zero
+       jeq  cntr22
+       c    @lstjoy,r1                         ; Compare to last reading
+       jeq  cntr22
+       mov  r1,@lstjoy
+cntr21:
+       li   r0,4
+       mov  r0,@dpos2
+* Return
+cntr22:
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // CNTr2
 
 *********************************************************************
-*
+* 
 * Check for quit
-*
-CKQUIT CLR  R1                  * Test column 0
-       LI   R12,>0024           * Address for column selection
-       LDCR R1,3                * Select column
-       LI   R12,>0006           * Address to read rows
-       STCR R1,8
-	   ANDI	R1,>1100
-	   JEQ	QUIT
-	   B	*R11
-*	   Quit	   
-QUIT   BLWP @>0000
+* 
+ckquit:
+       clr  r1                                 ; Test column 0
+       li   r12,>0024                          ; Address for column selection
+       ldcr r1,3                               ; Select column
+       li   r12,>0006                          ; Address to read rows
+       stcr r1,8
+       andi r1,>1100
+       jeq  quit
+       b    *r11
+* Quit
+quit:
+       blwp @>0000
 
 *********************************************************************
-*
+* 
 * Check key
-*
-* R0: Column in MSB: >0000 - >0700, Row in LSB: >0006 - >0014
-*
-*        Col  0	    1	2	3	4	5	6	    7
-*     Row  
-*     >0006	  =	    .	,	M	N	/	Fire	Fire
-*     >0008	Space	L	K	J	H	;	Left		Left
-*     >000A	Enter	O	I	U	Y	P	Right	Right
-*     >000C	        9	8	7	6	0	Down	Down
-*     >000E	Fctn	2	3	4	5	1	Up	    Up
-*     >0010	Shift	S	D	F	G	A
-*     >0012	Ctrl	W	E	R	T	Q
-*     >0014 		X	C	V	B	Z
-*
-* On return NEQ	means key is pressed
-*
-CHKKEY LI   R12,>0024	  		* CRU address of the column decoder 
-	   LDCR R0,3		   		* Select column
-	   ANDI	R0,>00FF
-	   MOV	R0,R12				* Get row
-	   TB	0					* Test it
-	   B	*R11
-*// CHKKEY
+* 
+* r0: Column in MSB: >0000 - >0700, Row in LSB: >0006 - >0014
+* 
+* Col  0      1  2  3  4  5  6      7
+* Row
+* >0006    =      .  ,  M  N  /  Fire  Fire
+* >0008  Space  L  K  J  H  ;  Left    Left
+* >000A  Enter  O  I  U  Y  P  Right  Right
+* >000C          9  8  7  6  0  Down  Down
+* >000E  Fctn  2  3  4  5  1  Up      Up
+* >0010  Shift  S  D  F  G  A
+* >0012  Ctrl  W  E  R  T  Q
+* >0014     X  C  V  B  Z
+* 
+* On return NEQ  means key is pressed
+* 
+chkkey:
+       li   r12,>0024                          ; CRU address of the column decoder
+       ldcr r0,3                               ; Select column
+       andi r0,>00ff
+       mov  r0,r12                             ; Get row
+       tb   0                                  ; Test it
+       b    *r11
+* // CHKKEY
 
 *********************************************************************************
-*
+* 
 * Update and display time
-*
-TIME   MOV  R11,*R10+			* Push return address onto the stack
-	   MOV	@TIMER,R0
-	   JLT	TIME2
-	   DEC	R0
-	   MOV	R0,@TIMER
-	   JNE	TIME2
-*	   Hundreds
-	   MOV	@HUNS,R0
-	   AI	R0,5
-	   MOV	R0,@HUNS
-	   CI	R0,100
-	   JLT	TIME1
-	   CLR	@HUNS
-*	   Seconds
-	   MOV	@SECS,R0
-	   INC	R0
-	   MOV	R0,@SECS
-	   CI	R0,60
-	   JLT	TIME1
-	   CLR	@SECS
-*	   Minutes
-	   INC	@MINS
-*	   Display	   
-TIME1  BL	@DTIME
-*	   Reset timer
-	   LI	R0,3
-	   MOV	R0,@TIMER
-*	   Return
-TIME2  DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// TIME
+* 
+time:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       mov  @timer,r0
+       jlt  time2
+       dec  r0
+       mov  r0,@timer
+       jne  time2
+* Hundreds
+       mov  @huns,r0
+       ai   r0,5
+       mov  r0,@huns
+       ci   r0,100
+       jlt  time1
+       clr  @huns
+* Seconds
+       mov  @secs,r0
+       inc  r0
+       mov  r0,@secs
+       ci   r0,60
+       jlt  time1
+       clr  @secs
+* Minutes
+       inc  @mins
+* Display
+time1:
+       bl   @dtime
+* Reset timer
+       li   r0,3
+       mov  r0,@timer
+* Return
+time2:
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // TIME
 
 *********************************************************************************
-*
+* 
 * Display time
-*
-DTIME  MOV  R11,*R10+			* Push return address onto the stack
-	   LI	R4,>F700
-	   LI	R0,NAMETB+24
-	   MOV	@MINS,R1
-	   LI	R2,2
-	   BL	@DSPNUM
-	   MOVB	R4,@VDPWD
-	   LI	R0,NAMETB+27
-	   MOV	@SECS,R1
-	   LI	R2,2
-	   BL	@DSPNUM
-	   LI	R0,NAMETB+30
-	   MOVB	R4,@VDPWD
-	   MOV	@HUNS,R1
-	   LI	R2,2
-	   BL	@DSPNUM
-*	   Return
-	   DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// DTIME
+* 
+dtime:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       li   r4,>f700
+       li   r0,nametb+24
+       mov  @mins,r1
+       li   r2,2
+       bl   @dspnum
+       movb r4,@vdpwd
+       li   r0,nametb+27
+       mov  @secs,r1
+       li   r2,2
+       bl   @dspnum
+       li   r0,nametb+30
+       movb r4,@vdpwd
+       mov  @huns,r1
+       li   r2,2
+       bl   @dspnum
+* Return
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // DTIME
 
 *********************************************************************
-*
+* 
 * Display decimal number
-*
-* R0 contains the write address
-* R1 contains the number to display
-* R2 contains the number of digits
-*
-DSPNUM MOV  R11,*R10+			* Push return address onto the stack
-	   BL	@VWAD
-	   LI	R3,3
-	   S	R2,R3
-	   SLA	R3,1
-	   AI	R3,DIVS				* Pointer to list of divisors
-	   DEC	R2					* Counter
-*	   Digit loop
-DSPNU1 CLR	R0					* Clear high word of dividend
-	   DIV	*R3+,R0				* Divide to get digit
-DSPNU2 AI	R0,CHR0				* Add ASCII code for zero
-	   SWPB	R0					* Swap to high byte
-	   MOVB	R0,@VDPWD			* Display digit
-	   DEC	R2					* Count down
-	   JNE	DSPNU1				* Digit loop
-*	   Last digit
-DSPNU3 AI	R1,CHR0				* Add ASCII code for zero to remainder
-	   SWPB	R1					* Swap to high byte
-	   MOVB	R1,@VDPWD			* Display last digit
-*	   Return
-	   DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-DIVS   DATA 100,10
-*// DSPNUM
+* 
+* r0 contains the write address
+* r1 contains the number to display
+* r2 contains the number of digits
+* 
+dspnum:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       bl   @vwad
+       li   r3,3
+       s    r2,r3
+       sla  r3,1
+       ai   r3,divs                            ; Pointer to list of divisors
+       dec  r2                                 ; Counter
+* Digit loop
+dspnu1:
+       clr  r0                                 ; Clear high word of dividend
+       div  *r3+,r0                            ; Divide to get digit
+dspnu2:
+       ai   r0,chr0                            ; Add ASCII code for zero
+       swpb r0                                 ; Swap to high byte
+       movb r0,@vdpwd                          ; Display digit
+       dec  r2                                 ; Count down
+       jne  dspnu1                             ; Digit loop
+* Last digit
+dspnu3:
+       ai   r1,chr0                            ; Add ASCII code for zero to remainder
+       swpb r1                                 ; Swap to high byte
+       movb r1,@vdpwd                          ; Display last digit
+* Return
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+divs:
+       data 100,10
+* // DSPNUM
 
 *********************************************************************************
-*
+* 
 * Copy time
-*
-CPTIME MOV  R11,*R10+			* Push return address onto the stack
-	   LI	R0,NAMETB+24
-	   LI	R1,TBUF
-	   LI	R2,8
-	   BL	@VMBR
-	   LI	R0,NAMETB+4
-	   LI	R1,TBUF
-	   LI	R2,8
-	   BL	@VMBW
-*	   Return
-	   DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-TBUF   BSS	8
-*// CPTIME
+* 
+cptime:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       li   r0,nametb+24
+       li   r1,tbuf
+       li   r2,8
+       bl   @vmbr
+       li   r0,nametb+4
+       li   r1,tbuf
+       li   r2,8
+       bl   @vmbw
+* Return
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+tbuf:
+       bss  8
+* // CPTIME
 
 *********************************************************************************
-*
+* 
 * One time initializations
-*
-OTINIT MOV  R11,*R10+			* Push return address onto the stack
-*	   Patterns for top 3rd of screen
-	   LI	R0,PTRNTB
-	   LI	R1,PFRM10
-	   LI	R2,8*NCHRS1*8
-	   BL	@VDPCP
-	   LI	R4,8
-	   LI	R5,COLRTB
-OTINI1 MOV	R5,R0
-	   LI	R1,CFRM1
-	   LI	R2,NCHRS1*8
-	   BL	@VDPCP
-	   AI	R5,NCHRS1*8
-	   DEC	R4
-	   JNE	OTINI1
-*	   Patterns for middle 3rd of screen
-	   LI	R0,PTRNT1
-	   LI	R1,PFRM20
-	   LI	R2,8*NCHRS2*8
-	   BL	@VDPCP
-	   LI	R4,8
-	   LI	R5,COLRT1
-OTINI2 MOV	R5,R0
-	   LI	R1,CFRM2
-	   LI	R2,NCHRS2*8
-	   BL	@VDPCP
-	   AI	R5,NCHRS2*8
-	   DEC	R4
-	   JNE	OTINI2
-*	   Patterns for bottom 3rd of screen
-	   LI	R0,PTRNT2
-	   LI	R1,PFRM20
-	   LI	R2,8*NCHRS2*8
-	   BL	@VDPCP
-	   LI	R4,8
-	   LI	R5,COLRT2
-OTINI3 MOV	R5,R0
-	   LI	R1,CFRM2
-	   LI	R2,NCHRS2*8
-	   BL	@VDPCP
-	   AI	R5,NCHRS2*8
-	   DEC	R4
-	   JNE	OTINI3
-*	   Make 8 copies of each map with different biases
-	   LI	R5,8
-	   LI	R0,MAPFR1
-	   CLR	R3
-OTINI4 LI	R1,MD1
-	   LI	R2,MAPW1*8
-	   BL	@CPYADD
-	   AI	R3,NCHRS1*256
-	   DEC	R5
-	   JNE	OTINI4
-	   LI	R5,8
-	   LI	R0,MAPFR2
-	   CLR	R3
-OTINI5 LI	R1,MD2
-	   LI	R2,MAPW2*8
-	   BL	@CPYADD
-	   AI	R3,NCHRS2*256
-	   DEC	R5
-	   JNE	OTINI5
-*	   Static chars
-	   LI	R0,CHR0*8+PTRNTB
-	   LI	R1,PAT208
-	   LI	R2,8*48
-	   BL	@VDPCP	   
-	   LI	R0,CHR0*8+COLRTB
-	   LI	R1,>F400
-	   LI	R2,8*48
-	   BL	@VSMW
-*	   Init music
-	   BL	@INITMU	   
-*	   Return
-	   DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// INIT
+* 
+otinit:
+       mov  r11,*r10+                          ; Push return address onto the stack
+* Patterns for top 3rd of screen
+       li   r0,ptrntb
+       li   r1,pfrm10
+       li   r2,8*nchrs1*8
+       bl   @vdpcp
+       li   r4,8
+       li   r5,colrtb
+otini1:
+       mov  r5,r0
+       li   r1,cfrm1
+       li   r2,nchrs1*8
+       bl   @vdpcp
+       ai   r5,nchrs1*8
+       dec  r4
+       jne  otini1
+* Patterns for middle 3rd of screen
+       li   r0,ptrnt1
+       li   r1,pfrm20
+       li   r2,8*nchrs2*8
+       bl   @vdpcp
+       li   r4,8
+       li   r5,colrt1
+otini2:
+       mov  r5,r0
+       li   r1,cfrm2
+       li   r2,nchrs2*8
+       bl   @vdpcp
+       ai   r5,nchrs2*8
+       dec  r4
+       jne  otini2
+* Patterns for bottom 3rd of screen
+       li   r0,ptrnt2
+       li   r1,pfrm20
+       li   r2,8*nchrs2*8
+       bl   @vdpcp
+       li   r4,8
+       li   r5,colrt2
+otini3:
+       mov  r5,r0
+       li   r1,cfrm2
+       li   r2,nchrs2*8
+       bl   @vdpcp
+       ai   r5,nchrs2*8
+       dec  r4
+       jne  otini3
+* Make 8 copies of each map with different biases
+       li   r5,8
+       li   r0,mapfr1
+       clr  r3
+otini4:
+       li   r1,md1
+       li   r2,mapw1*8
+       bl   @cpyadd
+       ai   r3,nchrs1*256
+       dec  r5
+       jne  otini4
+       li   r5,8
+       li   r0,mapfr2
+       clr  r3
+otini5:
+       li   r1,md2
+       li   r2,mapw2*8
+       bl   @cpyadd
+       ai   r3,nchrs2*256
+       dec  r5
+       jne  otini5
+* Static chars
+       li   r0,chr0*8+ptrntb
+       li   r1,pat208
+       li   r2,8*48
+       bl   @vdpcp
+       li   r0,chr0*8+colrtb
+       li   r1,>f400
+       li   r2,8*48
+       bl   @vsmw
+* Init music
+       bl   @initmu
+* Return
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // INIT
 
 *********************************************************************************
-*
+* 
 * Game initializations
-*
-GMINIT MOV  R11,*R10+			* Push return address onto the stack
-*	   Sprites
-	   LI	R0,SPRPTB
-	   LI	R1,SPR000
-	   LI	R2,>800
-	   BL	@VDPCP
-	   LI	R0,SPRATT
-	   LI	R1,SPRAT0
-	   LI	R2,4*16+2
-GMINI1 MOV	*R1+,*R0+
-	   DECT	R2
-	   JNE	GMINI1
-	   LI	R0,SPRATB
-	   LI	R1,SPRATT
-	   LI	R2,16*4+1
-	   BL	@VDPCP
-*	   Init variables
-	   CLR	@SCRLXT
-	   CLR	@SCRLXM
-	   CLR	@SCRLXB
-	   CLR	@POS1
-	   CLR	@POS2
-	   LI	R0,2
-	   MOV	R0,@DPOS1
-	   MOV	R0,@DPOS2
-	   CLR	@DONE1
-	   CLR	@DONE2
-	   LI	R0,3
-	   MOV	R0,@TIMER
-	   CLR	@HUNS
-	   CLR	@SECS
-	   CLR	@MINS
-*	   Init top row
-	   LI	R0,NAMETB
-	   LI	R1,TOPROW
-	   LI	R2,32
-	   BL	@VDPCP
-*	   Return
-	   DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// GMINIT
+* 
+gminit:
+       mov  r11,*r10+                          ; Push return address onto the stack
+* Sprites
+       li   r0,sprptb
+       li   r1,spr000
+       li   r2,>800
+       bl   @vdpcp
+       li   r0,spratt
+       li   r1,sprat0
+       li   r2,4*16+2
+gmini1:
+       mov  *r1+,*r0+
+       dect r2
+       jne  gmini1
+       li   r0,spratb
+       li   r1,spratt
+       li   r2,16*4+1
+       bl   @vdpcp
+* Init variables
+       clr  @scrlxt
+       clr  @scrlxm
+       clr  @scrlxb
+       clr  @pos1
+       clr  @pos2
+       li   r0,2
+       mov  r0,@dpos1
+       mov  r0,@dpos2
+       clr  @done1
+       clr  @done2
+       li   r0,3
+       mov  r0,@timer
+       clr  @huns
+       clr  @secs
+       clr  @mins
+* Init top row
+       li   r0,nametb
+       li   r1,toprow
+       li   r2,32
+       bl   @vdpcp
+* Return
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // GMINIT
 
 *********************************************************************************
-*
+* 
 * Set graphics mode
-*
-GMODE  MOV  R11,*R10+			* Push return address onto the stack
-	   CLR	R0
-	   LI	R1,VREGS
-	   LI	R2,8
-GMODE1 MOVB	*R1+,@R0LB
-	   BL   @VWTR				* Set register
-	   AI	R0,>0100
-	   DEC	R2
-	   JNE	GMODE1
-* 	   Clear VDP RAM
-	   CLR	R0
-	   CLR	R1
-	   LI	R2,>4000
-	   BL	@VSMW
-*	   Return
-	   DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-VREGS  BYTE >02					* Graphics II mode
-	   BYTE >E2					* 16K, display on, interrupt enabled
-	   BYTE >06					* NAMETB = >1800
-	   BYTE >FF					* COLRTB = >2000
-	   BYTE >03					* PTRNTB = >0000
-	   BYTE >36					* SPRATB = >1B00
-	   BYTE >07					* SPRPTB = >3800
-	   BYTE >00					* Backdrop color
-*// GMODE
+* 
+gmode:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       clr  r0
+       li   r1,vregs
+       li   r2,8
+gmode1:
+       movb *r1+,@r0lb
+       bl   @vwtr                              ; Set register
+       ai   r0,>0100
+       dec  r2
+       jne  gmode1
+* Clear VDP RAM
+       clr  r0
+       clr  r1
+       li   r2,>4000
+       bl   @vsmw
+* Return
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+vregs:
+       byte >02                                ; Graphics II mode
+       byte >e2                                ; 16K, display on, interrupt enabled
+       byte >06                                ; NAMETB = >1800
+       byte >ff                                ; COLRTB = >2000
+       byte >03                                ; PTRNTB = >0000
+       byte >36                                ; SPRATB = >1B00
+       byte >07                                ; SPRPTB = >3800
+       byte >00                                ; Backdrop color
+* // GMODE
 
 *********************************************************************************
-*
+* 
 * Display map
-*
-* R0: Destination address in VDP RAM
-* R1: Source address in CPU RAM
-* R2: Map width
-* R3: Map height
-*
-DSPMAP MOV  R11,*R10+			* Push return address onto the stack
-	   BL	@VWAD
-	   LI	R0,VDPWD
-	   MOV	R2,R4
-	   AI	R4,-32
-	   SRL	R2,3
-DSPMA1 LI	R2,4
-	   BL	@COPY8
-	   A	R4,R1
-       DEC	R3
-	   JNE	DSPMA1
-*	   Return
-	   DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// DSPMAP
+* 
+* r0: Destination address in VDP RAM
+* r1: Source address in CPU RAM
+* r2: Map width
+* r3: Map height
+* 
+dspmap:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       bl   @vwad
+       li   r0,vdpwd
+       mov  r2,r4
+       ai   r4,-32
+       srl  r2,3
+dspma1:
+       li   r2,4
+       bl   @copy8
+       a    r4,r1
+       dec  r3
+       jne  dspma1
+* Return
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // DSPMAP
 
 *********************************************************************************
-*
+* 
 * Copy sprite attributes to VDP RAM
-*
-CPYSAT MOV  R11,*R10+			* Push return address onto the stack
-	   LI	R0,SPRATB
-	   BL	@VWAD
-	   LI	R0,VDPWD
-	   LI	R1,SPRATT
-	   LI	R2,8
-	   BL	@COPY8
-*	   Return
-	   DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// CPYSAT
+* 
+cpysat:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       li   r0,spratb
+       bl   @vwad
+       li   r0,vdpwd
+       li   r1,spratt
+       li   r2,8
+       bl   @copy8
+* Return
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // CPYSAT
 
 *********************************************************************
-*
+* 
 * Fast CPU to VDP copy, replaces VMBW
-*
-* R0: Destination address
-* R1: Source address
-* R2: Number of bytes to copy
-*
-VDPCP  MOV  R11,*R10+			* Push return address onto the stack
-	   SWPB	R0
-	   MOVB R0,@VDPWA			* Send low byte of VDP RAM write address
-	   SWPB	R0
-	   ORI  R0,>4000			* Set the two MSbits to 01 for write
-	   MOVB R0,@VDPWA			* Send high byte of VDP RAM write address
-	   LI	R0,VDPWD
-	   MOV	R2,R3
-	   SRL	R2,3				* Number of groups of 8
-	   JEQ	VDPC2
-	   BL	@COPY8
-	   ANDI	R3,>0007			* Isolate number of remaining bytes
-	   JEQ	VDPC3
-VDPC2  MOVB	*R1+,*R0
-	   DEC	R3
-	   JNE	VDPC2
-*	   Return
-VDPC3  DECT R10					* Pop return address off the stack
-	   MOV  *R10,R11
-	   B	*R11
-*// VDPCP
+* 
+* r0: Destination address
+* r1: Source address
+* r2: Number of bytes to copy
+* 
+vdpcp:
+       mov  r11,*r10+                          ; Push return address onto the stack
+       swpb r0
+       movb r0,@vdpwa                          ; Send low byte of VDP RAM write address
+       swpb r0
+       ori  r0,>4000                           ; Set the two MSbits to 01 for write
+       movb r0,@vdpwa                          ; Send high byte of VDP RAM write address
+       li   r0,vdpwd
+       mov  r2,r3
+       srl  r2,3                               ; Number of groups of 8
+       jeq  vdpc2
+       bl   @copy8
+       andi r3,>0007                           ; Isolate number of remaining bytes
+       jeq  vdpc3
+vdpc2:
+       movb *r1+,*r0
+       dec  r3
+       jne  vdpc2
+* Return
+vdpc3:
+       dect r10                                ; Pop return address off the stack
+       mov  *r10,r11
+       b    *r11
+* // VDPCP
 
 *********************************************************************
-*
+* 
 * Fast unrolled copy loop
-*
-* R0: Should contain VDPWD
-* R1: Source address
-* R2: Number of groups of 8 bytes to copy
-*
-COPY8_ MOVB	*R1+,*R0
-	   MOVB	*R1+,*R0
-	   MOVB	*R1+,*R0
-	   MOVB	*R1+,*R0
-	   MOVB	*R1+,*R0
-	   MOVB	*R1+,*R0
-	   MOVB	*R1+,*R0
-	   MOVB	*R1+,*R0
-	   DEC	R2
-	   JNE	COPY8_
-	   B	*R11
-COPY8E	   
-*// COPY8X
+* 
+* r0: Should contain VDPWD
+* r1: Source address
+* r2: Number of groups of 8 bytes to copy
+* 
+copy8_:
+       movb *r1+,*r0
+       movb *r1+,*r0
+       movb *r1+,*r0
+       movb *r1+,*r0
+       movb *r1+,*r0
+       movb *r1+,*r0
+       movb *r1+,*r0
+       movb *r1+,*r0
+       dec  r2
+       jne  copy8_
+       b    *r11
+copy8e:
+       equ  $
+* // COPY8X
 
 *********************************************************************************
-*
+* 
 * Move copy loop into PAD
-*
-MOVPAD LI	R0,COPY8
-	   LI	R1,COPY8_
-	   LI	R2,COPY8E-COPY8_
-MOVPA1 MOV	*R1+,*R0+
-	   DECT	R2
-	   JNE	MOVPA1
-*	   Return
-	   B	*R11
-*// MOVPAD
+* 
+movpad:
+       li   r0,copy8
+       li   r1,copy8_
+       li   r2,copy8e-copy8_
+movpa1:
+       mov  *r1+,*r0+
+       dect r2
+       jne  movpa1
+* Return
+       b    *r11
+* // MOVPAD
 
 *********************************************************************
-*
+* 
 * VDP Set Read Address
-*
-* R0   Address to set VDP address counter to
-*
-VRAD   MOVB @R0LB,@VDPWA			* Send low byte of VDP RAM write address
-	   ANDI R0,>3FFF				* Make sure the two MSbits are 00 for read
-	   MOVB R0,@VDPWA				* Send high byte of VDP RAM write address
-	   B	*R11
-*// VRAD
+* 
+* r0   Address to set VDP address counter to
+* 
+vrad:
+       movb @r0lb,@vdpwa                       ; Send low byte of VDP RAM write address
+       andi r0,>3fff                           ; Make sure the two MSbits are 00 for read
+       movb r0,@vdpwa                          ; Send high byte of VDP RAM write address
+       b    *r11
+* // VRAD
 
 *********************************************************************
-*
+* 
 * VDP Set Write Address
-*
-* R0   Address to set VDP address counter to
-*
-VWAD   MOVB @R0LB,@VDPWA			* Send low byte of VDP RAM write address
-	   ORI  R0,>4000				* Set the two MSbits to 01 for write
-	   MOVB R0,@VDPWA				* Send high byte of VDP RAM write address
-	   ANDI R0,>3FFF				* Restore R0 top two MSbits
-	   B	*R11
-*// VWAD / VRAD
+* 
+* r0   Address to set VDP address counter to
+* 
+vwad:
+       movb @r0lb,@vdpwa                       ; Send low byte of VDP RAM write address
+       ori  r0,>4000                           ; Set the two MSbits to 01 for write
+       movb r0,@vdpwa                          ; Send high byte of VDP RAM write address
+       andi r0,>3fff                           ; Restore R0 top two MSbits
+       b    *r11
+* // VWAD / VRAD
 
 *********************************************************************
-*
+* 
 * VDP Single Byte Write
-*
-* R0   Write address in VDP RAM
-* R1   MSB of R1 sent to VDP RAM
-*
-* R0 is modified, but can be restored with: ANDI R0,>3FFF
-*
-VSBW   MOVB @R0LB,@VDPWA		* Send low byte of VDP RAM write address
-	   ORI  R0,>4000			* Set read/write bits 14 and 15 to write (01)
-	   MOVB R0,@VDPWA			* Send high byte of VDP RAM write address
-	   MOVB R1,@VDPWD			* Write byte to VDP RAM
-	   B	*R11
-*// VSBW
+* 
+* r0   Write address in VDP RAM
+* r1   MSB of r1 sent to VDP RAM
+* 
+* r0 is modified, but can be restored with: ANDI r0,>3FFF
+* 
+vsbw:
+       movb @r0lb,@vdpwa                       ; Send low byte of VDP RAM write address
+       ori  r0,>4000                           ; Set read/write bits 14 and 15 to write (01)
+       movb r0,@vdpwa                          ; Send high byte of VDP RAM write address
+       movb r1,@vdpwd                          ; Write byte to VDP RAM
+       b    *r11
+* // VSBW
 
 *********************************************************************
-*
+* 
 * VDP Single Byte Multiple Write
-*
-* R0   Starting write address in VDP RAM
-* R1   MSB of R1 sent to VDP RAM
-* R2   Number of times to write the MSB byte of R1 to VDP RAM
-*
-* R0 is modified, but can be restored with: ANDI R0,>3FFF
-*
-VSMW   MOVB @R0LB,@VDPWA		* Send low byte of VDP RAM write address
-	   ORI  R0,>4000			* Set read/write bits 14 and 15 to write (01)
-	   MOVB R0,@VDPWA			* Send high byte of VDP RAM write address
-VSMWLP MOVB R1,@VDPWD			* Write byte to VDP RAM
-	   DEC  R2					* Byte counter
-	   JNE  VSMWLP				* Check if done
-	   B	*R11
-*// VSMW
+* 
+* r0   Starting write address in VDP RAM
+* r1   MSB of r1 sent to VDP RAM
+* r2   Number of times to write the MSB byte of r1 to VDP RAM
+* 
+* r0 is modified, but can be restored with: ANDI r0,>3FFF
+* 
+vsmw:
+       movb @r0lb,@vdpwa                       ; Send low byte of VDP RAM write address
+       ori  r0,>4000                           ; Set read/write bits 14 and 15 to write (01)
+       movb r0,@vdpwa                          ; Send high byte of VDP RAM write address
+vsmwlp:
+       movb r1,@vdpwd                          ; Write byte to VDP RAM
+       dec  r2                                 ; Byte counter
+       jne  vsmwlp                             ; Check if done
+       b    *r11
+* // VSMW
 
 *********************************************************************
-*
+* 
 * VDP Multiple Byte Write
-*
-* R0   Starting write address in VDP RAM
-* R1   Starting read address in CPU RAM
-* R2   Number of bytes to send to the VDP RAM
-*
-* R0 is modified, but can be restored with: ANDI R0,>3FFF
-*
-VMBW   MOVB @R0LB,@VDPWA		* Send low byte of VDP RAM write address
-	   ORI  R0,>4000			* Set read/write bits 14 and 15 to write (01)
-	   MOVB R0,@VDPWA			* Send high byte of VDP RAM write address
-VMBWLP MOVB *R1+,@VDPWD			* Write byte to VDP RAM
-	   DEC  R2					* Byte counter
-	   JNE  VMBWLP				* Check if done
-	   B	*R11
-*// VMBW
+* 
+* r0   Starting write address in VDP RAM
+* r1   Starting read address in CPU RAM
+* r2   Number of bytes to send to the VDP RAM
+* 
+* r0 is modified, but can be restored with: ANDI r0,>3FFF
+* 
+vmbw:
+       movb @r0lb,@vdpwa                       ; Send low byte of VDP RAM write address
+       ori  r0,>4000                           ; Set read/write bits 14 and 15 to write (01)
+       movb r0,@vdpwa                          ; Send high byte of VDP RAM write address
+vmbwlp:
+       movb *r1+,@vdpwd                        ; Write byte to VDP RAM
+       dec  r2                                 ; Byte counter
+       jne  vmbwlp                             ; Check if done
+       b    *r11
+* // VMBW
 
 *********************************************************************
-*
+* 
 * VDP Single Byte Read
-*
-* R0   Read address in VDP RAM
-* R1   MSB of R1 set to byte from VDP RAM
-*
-VSBR   MOVB @R0LB,@VDPWA		* Send low byte of VDP RAM write address
-	   MOVB R0,@VDPWA			* Send high byte of VDP RAM write address
-	   MOVB @VDPRD,R1			* Read byte from VDP RAM
-	   B	*R11
-*// VSBR
+* 
+* r0   Read address in VDP RAM
+* r1   MSB of r1 set to byte from VDP RAM
+* 
+vsbr:
+       movb @r0lb,@vdpwa                       ; Send low byte of VDP RAM write address
+       movb r0,@vdpwa                          ; Send high byte of VDP RAM write address
+       movb @vdprd,r1                          ; Read byte from VDP RAM
+       b    *r11
+* // VSBR
 
 *********************************************************************
-*
+* 
 * VDP Multiple Byte Read
-*
-* R0   Starting read address in VDP RAM
-* R1   Starting write address in CPU RAM
-* R2   Number of bytes to read from VDP RAM
-*
-VMBR   MOVB @R0LB,@VDPWA		* Send low byte of VDP RAM write address
-	   MOVB R0,@VDPWA			* Send high byte of VDP RAM write address
-VMBRLP MOVB @VDPRD,*R1+			* Read byte from VDP RAM
-	   DEC  R2					* Byte counter
-	   JNE  VMBRLP				* Check if finished
-	   B	*R11
-*// VMBR
+* 
+* r0   Starting read address in VDP RAM
+* r1   Starting write address in CPU RAM
+* r2   Number of bytes to read from VDP RAM
+* 
+vmbr:
+       movb @r0lb,@vdpwa                       ; Send low byte of VDP RAM write address
+       movb r0,@vdpwa                          ; Send high byte of VDP RAM write address
+vmbrlp:
+       movb @vdprd,*r1+                        ; Read byte from VDP RAM
+       dec  r2                                 ; Byte counter
+       jne  vmbrlp                             ; Check if finished
+       b    *r11
+* // VMBR
 
 *********************************************************************
-*
+* 
 * VDP Write To Register
-*
-* R0 MSB	VDP register to write to
-* R0 LSB	Value to write
-*
-VWTR   MOVB @R0LB,@VDPWA		* Send low byte (value) to write to VDP register
-	   ORI  R0,>8000			* Set up a VDP register write operation (10)
-	   MOVB R0,@VDPWA			* Send high byte (address) of VDP register
-	   B	*R11
-*// VWTR	   
+* 
+* r0 MSB  VDP register to write to
+* r0 LSB  Value to write
+* 
+vwtr:
+       movb @r0lb,@vdpwa                       ; Send low byte (value) to write to VDP register
+       ori  r0,>8000                           ; Set up a VDP register write operation (10)
+       movb r0,@vdpwa                          ; Send high byte (address) of VDP register
+       b    *r11
+* // VWTR
 
 *********************************************************************************
-*
+* 
 * Copy CPU RAM with bias
-*
-* R0: Destination address
-* R1: Source address
-* R2: Number of bytes to copy
-* R3: MSB contains bias to add
-*
-CPYADD MOVB	*R1+,R4
-	   AB	R3,R4
-	   MOVB	R4,*R0+
-	   DEC	R2
-	   JNE	CPYADD
-*	   Return
-	   B	*R11
-*// CPYADD
+* 
+* r0: Destination address
+* r1: Source address
+* r2: Number of bytes to copy
+* r3: MSB contains bias to add
+* 
+cpyadd:
+       movb *r1+,r4
+       ab   r3,r4
+       movb r4,*r0+
+       dec  r2
+       jne  cpyadd
+* Return
+       b    *r11
+* // CPYADD
 
 *********************************************************************
-*
+* 
 * Data and variables
-*
-SPRAT0 BYTE 79,32,0,1                 	; y, x, pattern#, color#
-       BYTE 79,32,4,15                	; 
-       BYTE 79,48,8,1                 	; 
-       BYTE 79,48,12,15               	; 
-       BYTE 95,32,16,1               	; 
-       BYTE 95,32,20,15              	; 
-       BYTE 95,48,24,1               	; 
-       BYTE 95,48,28,15              	; 
-       BYTE 143,32,0,1               	; 
-       BYTE 143,32,4,9               	; 
-       BYTE 143,48,8,1               	; 
-       BYTE 143,48,12,9               	; 
-       BYTE 159,32,16,1              	; 
-       BYTE 159,32,20,9              	; 
-	   BYTE 159,48,24,1              	; 
-       BYTE 159,48,28,9              	; 
-	   BYTE >D0,>00
-       
-SPRATT BSS	16*4+2
+* 
+sprat0:
+       byte 79,32,0,1                          ; y, x, pattern#, color#
+       byte 79,32,4,15                  ;
+       byte 79,48,8,1                   ;
+       byte 79,48,12,15                 ;
+       byte 95,32,16,1                 ;
+       byte 95,32,20,15                ;
+       byte 95,48,24,1                 ;
+       byte 95,48,28,15                ;
+       byte 143,32,0,1                 ;
+       byte 143,32,4,9                 ;
+       byte 143,48,8,1                 ;
+       byte 143,48,12,9                 ;
+       byte 159,32,16,1                ;
+       byte 159,32,20,9                ;
+       byte 159,48,24,1                ;
+       byte 159,48,28,9                ;
+       byte >d0,>00
 
-TOPROW DATA >D1EC,>EDFF,>D0D0,>F7D0    ;
-       DATA >D0F7,>D0D0,>FFFF,>FFFF    ;
-       DATA >FFFF,>FFFF,>D2E7,>DDFF    ;
-       DATA >D0D0,>F7D0,>D0F7,>D0D0    ;
-	   
+spratt:
+       bss  16*4+2
+
+toprow:
+       data >d1ec,>edff,>d0d0,>f7d0    ;
+       data >d0f7,>d0d0,>ffff,>ffff    ;
+       data >ffff,>ffff,>d2e7,>ddff    ;
+       data >d0d0,>f7d0,>d0f7,>d0d0    ;
+
 *********************************************************************
-*
+* 
 * Include data files
-*
-	   COPY	"sprites.a99"
-	   COPY	"music.a99"
-	   COPY	"tiplayer.a99"
-	   COPY	"chars.a99"
-	   COPY	"map1.a99"
-	   COPY	"map2.a99"
+* 
+       copy "sprites.a99"
+       copy "music.a99"
+       copy "tiplayer.a99"
+       copy "chars.a99"
+       copy "map1.a99"
+       copy "map2.a99"
 
-MAPFR1 BSS	MAPW1*8*8
-MAPFR2 EQU	>2000	   
+mapfr1:
+       bss  mapw1*8*8
+mapfr2:
+       equ  >2000
 
-	   END	START
+       end  start
